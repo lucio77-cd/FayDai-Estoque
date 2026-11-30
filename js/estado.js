@@ -21,6 +21,8 @@ export const brands = [];
 export const categories = [];
 export const inventoryHistory = [];
 export const saleReturns = [];
+// "Cliente pediu e não tinha" dos últimos dias (só leitura, para o Painel).
+export const procuras = [];
 // Caixas (sessões de abertura e fechamento) dos últimos dias; o caixa aberto fica em estadoUi.caixaAberto.
 export const caixas = [];
 
@@ -58,5 +60,7 @@ export const estadoUi = {
   // liberou a coleção "caixas" (regras), caixasAvailable fica false e as vendas seguem sem exigir caixa aberto.
   caixaAberto: null,
   caixasAvailable: true,
-  caixaLoadErrorShown: false
+  caixaLoadErrorShown: false,
+  // Falso quando as regras do Firestore ainda não liberam a leitura de "procura_perdida": o quadro some do Painel.
+  procurasAvailable: true
 };

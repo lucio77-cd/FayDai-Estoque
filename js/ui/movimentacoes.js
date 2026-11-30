@@ -1,5 +1,5 @@
 import { $, money, roundMoney, formatDate, escapeHtml } from "../utils.js?v=20261104-1";
-import { products, entries, exits } from "../estado.js?v=20261108-1";
+import { products, entries, exits } from "../estado.js?v=20261129-1";
 
 const EXIT_REASON_LABELS = { perda: "Perda", devolucao: "Devolução ao fornecedor", uso_interno: "Uso interno", outro: "Outra saída" };
 

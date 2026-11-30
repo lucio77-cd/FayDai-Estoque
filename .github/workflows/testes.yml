@@ -29,4 +29,4 @@ jobs:
         run: find . -path './.git' -prune -o -name '*.js' -type f -print0 | xargs -0 -n1 node --experimental-default-type=module --check
 
       - name: Executar testes dos serviços, da leitura de dados, de vendas/devoluções, do rascunho do carrinho, do caixa e da pesquisa de opinião
-        run: node --experimental-default-type=module --experimental-loader ./tests/firebase-mock-loader.mjs --test ./tests/services.test.mjs ./tests/dados.test.mjs ./tests/vendas-devolucoes.test.mjs ./tests/rascunho-carrinho.test.mjs ./tests/caixa.test.mjs ./tests/orientacao.test.mjs
+        run: node --experimental-default-type=module --experimental-loader ./tests/firebase-mock-loader.mjs --test ./tests/services.test.mjs ./tests/dados.test.mjs ./tests/vendas-devolucoes.test.mjs ./tests/rascunho-carrinho.test.mjs ./tests/caixa.test.mjs ./tests/orientacao.test.mjs ./tests/analise.test.mjs

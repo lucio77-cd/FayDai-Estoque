@@ -1,5 +1,5 @@
 import { $, money, roundMoney, calcSuggestedPrice, getRegisteredSalePrice, formatDate, escapeHtml, minStockOf, isLowStock, packSizeOf } from "../utils.js?v=20261104-1";
-import { products, storeSettings } from "../estado.js?v=20261108-1";
+import { products, storeSettings } from "../estado.js?v=20261129-1";
 
 
 function applyProductFilters() {

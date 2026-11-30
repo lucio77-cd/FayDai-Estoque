@@ -1,7 +1,8 @@
 // Testes dos dias de uso e da pesquisa de opinião contínua (regras para não cansar, validação, gravação, resumo).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { diasDeUso, mensagemDiasDeUso, GUIA_VERSAO } from "../js/uso.js?v=20261127-1";
+import { diasDeUso, mensagemDiasDeUso, passosParaMostrar, GUIA_VERSAO } from "../js/uso.js?v=20261129-1";
+import { PASSOS_DO_GUIA } from "../js/ui/orientacao.js?v=20261129-1";
 import {
   PERGUNTAS, perguntaPorId, estadoInicial, lerEstado, gravarEstado, escolherPergunta, marcarExibida, marcarAdiada,
   marcarRespondida, montarFeedback, enviarFeedback, carregarFeedback, resumirRespostas,
@@ -190,4 +191,50 @@ test("resumirRespostas calcula média, distribuição e comentários por pergunt
   assert.equal(texto.comentarios[0].texto, "relatório por vendedor");
   assert.equal(resumo[0].perguntaId, "ajuda-geral"); // a mais respondida vem primeiro
   assert.deepEqual(resumirRespostas([]), []);
+});
+
+// ---------- guia: só as novidades para quem já viu uma versão antiga ----------
+const passosDeTeste = [
+  { desde: "2026-11-27", titulo: "A" }, { desde: "2026-11-27", titulo: "B" },
+  { desde: "2026-11-29", titulo: "C" }, { desde: "2026-12-10", titulo: "D" }
+];
+
+test("quem nunca viu o guia recebe todos os passos", () => {
+  for (const vista of [null, undefined, ""]) {
+    const resultado = passosParaMostrar(passosDeTeste, vista);
+    assert.equal(resultado.passos.length, 4);
+    assert.equal(resultado.soNovidades, false);
+  }
+});
+
+test("quem viu uma versão antiga recebe só os passos acrescentados depois dela", () => {
+  const daPrimeira = passosParaMostrar(passosDeTeste, "2026-11-27");
+  assert.deepEqual(daPrimeira.passos.map((passo) => passo.titulo), ["C", "D"]);
+  assert.equal(daPrimeira.soNovidades, true);
+  const daSegunda = passosParaMostrar(passosDeTeste, "2026-11-29");
+  assert.deepEqual(daSegunda.passos.map((passo) => passo.titulo), ["D"]);
+});
+
+test("sem passo novo (ou versão vista mais recente), devolve o guia inteiro e não um guia vazio", () => {
+  const resultado = passosParaMostrar(passosDeTeste, "2027-01-01");
+  assert.equal(resultado.passos.length, 4);
+  assert.equal(resultado.soNovidades, false);
+});
+
+test("o guia real: todo passo tem 'desde', e a versão do guia é a data do passo mais novo", () => {
+  assert.ok(PASSOS_DO_GUIA.length >= 7);
+  PASSOS_DO_GUIA.forEach((passo) => {
+    assert.match(passo.desde, /^\d{4}-\d{2}-\d{2}$/, passo.titulo);
+    assert.ok(passo.titulo && passo.texto && passo.itens.length >= 1, passo.titulo);
+    assert.ok(passo.desde <= GUIA_VERSAO, `${passo.titulo} é de uma versão futura`);
+  });
+  // Se alguém trocar GUIA_VERSAO sem acrescentar um passo novo, o guia abriria inteiro sem motivo.
+  assert.equal(PASSOS_DO_GUIA.map((passo) => passo.desde).sort().pop(), GUIA_VERSAO);
+});
+
+test("a versão anterior do guia (27/11) vê exatamente as novidades de 29/11", () => {
+  const { passos, soNovidades } = passosParaMostrar(PASSOS_DO_GUIA, "2026-11-27");
+  assert.equal(soNovidades, true);
+  assert.equal(passos.length, 2);
+  assert.ok(passos.every((passo) => passo.desde === "2026-11-29"));
 });

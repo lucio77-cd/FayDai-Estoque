@@ -86,6 +86,21 @@ export async function loadAppData({ completo = false, now = new Date() } = {}) {
     returnsError = error;
   }
 
+  // "Cliente pediu e não tinha": só leitura, para o Painel mostrar o que mais faz falta. Se o banco ainda não
+  // liberou a leitura (regras), o quadro fica oculto e o resto da tela segue normal. Não usa readHistory,
+  // para uma recusa aqui nunca marcar a janela do histórico como comprometida.
+  let procuras = [];
+  let procurasAvailable = true;
+  try {
+    const procurasSnap = cutoff
+      ? await getDocs(query(collection(db, "procura_perdida"), where("data", ">=", cutoff)))
+      : await getDocs(collection(db, "procura_perdida"));
+    procuras = procurasSnap.docs.map((item) => ({ id: item.id, ...item.data() }));
+  } catch (error) {
+    procurasAvailable = false;
+    console.warn("Leitura de procura_perdida indisponível (regras do Firestore ainda não liberam):", error?.code || error);
+  }
+
   let activeVistoria = null;
   let inventoryHistory = [];
   let inventoryAvailable = true;
@@ -117,6 +132,8 @@ export async function loadAppData({ completo = false, now = new Date() } = {}) {
     saleReturns,
     saleReturnsAvailable,
     returnsError,
+    procuras,
+    procurasAvailable,
     activeVistoria,
     inventoryHistory,
     inventoryAvailable,

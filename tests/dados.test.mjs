@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { resetMockDb, seedDoc, setGetDocsHook } from "./firebase-mock-runtime.mjs";
-import { loadAppData, historyCutoff, JANELA_HISTORICO_DIAS } from "../js/dados.js?v=20261110-3";
+import { loadAppData, historyCutoff, JANELA_HISTORICO_DIAS } from "../js/dados.js?v=20261129-1";
 
 // Hoje fixo (10/11/2026): a janela de 90 dias começa em 12/08/2026.
 const HOJE = new Date(2026, 10, 10, 12, 0, 0);
@@ -123,4 +123,35 @@ test("sem falha, a janela não é marcada como comprometida", async () => {
   semear();
   const data = await loadAppData({ now: HOJE });
   assert.equal(data.janelaComFalha, false);
+});
+
+test("traz as procuras sem estoque da janela e marca a leitura como disponível", async () => {
+  semear();
+  seedDoc("procura_perdida", "p-recente", { descricao: "Carregador", data: "2026-11-05" });
+  seedDoc("procura_perdida", "p-limite", { descricao: "Capa", data: "2026-08-12" });
+  seedDoc("procura_perdida", "p-antiga", { descricao: "Fone", data: "2026-05-01" });
+  const data = await loadAppData({ now: HOJE });
+  assert.deepEqual(IDS(data.procuras), ["p-limite", "p-recente"]);
+  assert.equal(data.procurasAvailable, true);
+  assert.equal((await loadAppData({ completo: true, now: HOJE })).procuras.length, 3);
+});
+
+test("se o banco recusar a leitura das procuras, o resto da carga continua e a janela não é marcada como comprometida", async () => {
+  semear();
+  setGetDocsHook(async (nome) => {
+    if (nome === "procura_perdida") {
+      const erro = new Error("Missing or insufficient permissions.");
+      erro.code = "permission-denied";
+      throw erro;
+    }
+  });
+  const avisoOriginal = console.warn;
+  console.warn = () => {};
+  let data;
+  try { data = await loadAppData({ now: HOJE }); } finally { console.warn = avisoOriginal; }
+  assert.equal(data.procurasAvailable, false);
+  assert.deepEqual(data.procuras, []);
+  assert.equal(data.janelaComFalha, false);
+  assert.equal(data.sales.length, 2); // as mesmas 2 vendas da janela de 90 dias
+  assert.equal(data.saleReturnsAvailable, true);
 });

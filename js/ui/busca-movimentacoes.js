@@ -2,7 +2,7 @@
 // seleção do produto e resumo de fardo/custo da entrada).
 // Só lê o estado compartilhado (estado.js) e atualiza a tela; não acessa o Firestore.
 import { $, money, roundMoney, escapeHtml, normalizeText, packSizeOf, unitCostFromPack, fieldValue, parseDecimal, onEvent } from "../utils.js?v=20261104-1";
-import { products, estadoUi } from "../estado.js?v=20261108-1";
+import { products, estadoUi } from "../estado.js?v=20261129-1";
 
 // ---------- Entradas: busca de produto (nome, código ou leitor) ----------
 

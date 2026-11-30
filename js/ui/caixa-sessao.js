@@ -1,7 +1,7 @@
 // caixa-sessao.js — tela de abertura e fechamento de caixa (dentro da aba Caixa).
 // Não acessa o Firestore: as gravações e leituras chegam por parâmetro, como nas telas de Entradas e Saídas.
 import { $, money, roundMoney, formatDate, escapeHtml, cleanOption, dateToday, dateTimeFor, fieldValue, onEvent, parseDecimal } from "../utils.js?v=20261104-1";
-import { sales, saleReturns, saleCart, caixas, estadoUi, storeSettings } from "../estado.js?v=20261108-1";
+import { sales, saleReturns, saleCart, caixas, estadoUi, storeSettings } from "../estado.js?v=20261129-1";
 
 let summarize = null;
 

@@ -340,7 +340,7 @@ As regras de segurança são publicadas no **Firebase Console → Firestore Data
 - validar `estoqueMinimo` (vazio/nulo ou inteiro maior ou igual a zero), como o aplicativo já faz;
 - em `vendas`, permitir também a atualização dos contadores de devolução (`devolvidoPorProduto`, `valorDevolvido`, `ultimaDevolucaoId`, `ultimaDevolucaoEm`), sempre junto com a criação da devolução correspondente, sem passar do total da venda e nunca em venda cancelada; cancelar só se não houve devolução.
 
-- permitir somente criação em `procura_perdida` ("Cliente pediu e não tinha");
+- em `procura_perdida` ("Cliente pediu e não tinha"), permitir criação e leitura (para o quadro do Painel), nunca edição ou exclusão;
 - em `feedback` (pesquisa de opinião), permitir somente criação pela conta da loja e leitura apenas pela conta de administrador (bloco sugerido em `docs/feedback.md`);
 - em `devolucoes`, aceitar a criação com ID gerado no cliente (`devolucoes/{id}`);
 - em `vistorias`, aceitar também o documento de controle `controle_vistoria_ativa`;
@@ -350,3 +350,8 @@ As regras de segurança são publicadas no **Firebase Console → Firestore Data
 O inventário completo das coleções e o passo a passo para versionar as regras estão em `docs/colecoes-firestore.md`.
 
 Não publique o e-mail real da conta autorizada neste repositório.
+
+
+## Painel: indicadores de decisão (`js/analise.js`)
+
+Funções puras e testadas (`tests/analise.test.mjs`): comparação com o período anterior (▲/▼), margem bruta %, ranking por unidades ou lucro, alerta de venda abaixo do custo, reposição sugerida (ritmo de vendas dos últimos 30 dias, cobertura < 7 dias, alvo de 14 dias), produtos parados (30 dias) e "Mais procurados que faltaram" (`procura_perdida`, leitura liberada nas regras; sem a regra publicada só esse quadro some).

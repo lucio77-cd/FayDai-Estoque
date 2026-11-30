@@ -112,10 +112,11 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // ---------- "cliente pediu e não tinha" (só criação, não é lida) ----------
+    // ---------- "cliente pediu e não tinha" (criação; leitura só para o quadro do Painel) ----------
     match /procura_perdida/{id} {
       allow create: if autorizado();
-      allow read, update, delete: if false;
+      allow get, list: if autorizado();
+      allow update, delete: if false;
     }
 
     // ---------- caixas (abertura e fechamento) ----------

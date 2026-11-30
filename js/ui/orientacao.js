@@ -1,7 +1,7 @@
 // orientacao.js — guia passo a passo (uma vez por versão), busca na Ajuda, "há quantos dias você usa"
 // e o cartão da pesquisa de opinião. Não altera dados da loja; só grava respostas em "feedback".
 import { $, onEvent, dateToday, nowDateTime, normalizeText } from "../utils.js?v=20261104-1";
-import { GUIA_VERSAO, diasDeUso, mensagemDiasDeUso } from "../uso.js?v=20261127-1";
+import { GUIA_VERSAO, diasDeUso, mensagemDiasDeUso, passosParaMostrar } from "../uso.js?v=20261129-1";
 import {
   lerEstado, gravarEstado, escolherPergunta, marcarExibida, marcarAdiada, marcarRespondida,
   montarFeedback, enviarFeedback
@@ -21,38 +21,68 @@ const armazenamento = {
 const CHAVE_GUIA = "faydai-guia-versao";
 
 // ---------- Guia passo a passo ----------
-// Para mostrar o guia de novo a todos, altere os passos e troque GUIA_VERSAO em js/uso.js.
+// Para mostrar novidades a quem já viu o guia: acrescente passos com "desde" igual à nova GUIA_VERSAO (js/uso.js)
+// e troque GUIA_VERSAO. Quem já viu uma versão antiga recebe só os passos novos; quem nunca viu recebe todos.
 export const PASSOS_DO_GUIA = [
   {
+    desde: "2026-11-27",
     titulo: "Bem-vindo ao FayDai",
     texto: "Em poucos passos você vê como controlar produtos, vendas e caixa. Este guia aparece só uma vez.",
     itens: ["Para ver de novo, abra a aba Ajuda e toque em “Rever o passo a passo”.", "Qualquer dúvida depois: a aba Ajuda tem a resposta passo a passo, com busca."]
   },
   {
+    desde: "2026-11-27",
     titulo: "Cadastre produtos e registre entradas",
     texto: "É a base de tudo: sem produtos cadastrados, o estoque e as vendas não funcionam.",
     itens: ["Em Produtos, toque em “+ Novo produto” e informe nome, custo, ganho e quantidade.", "Quando chegar mercadoria, use a aba Entradas para somar ao estoque."],
     aba: "products", botao: "Abrir Produtos"
   },
   {
+    desde: "2026-11-27",
     titulo: "Abra o caixa e venda",
     texto: "Com o caixa aberto, cada venda baixa o estoque sozinha.",
     itens: ["Na primeira vez, ative “Módulo Caixa” em Configurações.", "Na aba Caixa, informe o dinheiro que tem na gaveta e toque em “Abrir caixa”.", "Leia o código de barras ou digite o nome, escolha o pagamento e toque em “Finalizar venda”."],
     aba: "caja", botao: "Abrir Caixa"
   },
   {
+    desde: "2026-11-27",
     titulo: "Feche o caixa no fim do dia",
     texto: "O fechamento confere o dinheiro e imprime uma nota com o resumo do dia.",
     itens: ["Toque em “Fechar caixa”, conte a gaveta e digite o valor.", "A nota mostra totais, formas de pagamento, se o dinheiro confere e a comparação em % com o dia anterior.", "Perdeu a nota? Use “Reimprimir fechamento” na lista de fechamentos."],
     aba: "caja", botao: "Ir para o Caixa"
   },
   {
+    desde: "2026-11-27",
     titulo: "Acompanhe o Painel e guarde uma cópia",
     texto: "O Painel resume vendas, estoque baixo e os produtos que mais saem.",
     itens: ["Em Configurações → Exportar dados, baixe uma planilha de tempos em tempos: é a sua cópia de segurança."],
     aba: "settings", botao: "Abrir Configurações"
   },
   {
+    desde: "2026-11-29",
+    titulo: "Novo no Painel: compare e veja a margem",
+    texto: "Agora o Painel mostra se você está melhor ou pior do que antes.",
+    itens: [
+      "As setas ▲ e ▼ nos números comparam com ontem, com os 7 dias anteriores ou com o mesmo trecho do mês passado, conforme o período que você escolher.",
+      "Na diferença bruta aparece a margem em %: quanto sobra de cada R$ 100 vendidos, depois de descontar o custo do produto.",
+      "Se algum item for vendido abaixo do custo, aparece um aviso vermelho para você conferir se o desconto foi de propósito."
+    ],
+    aba: "dashboard", botao: "Ver no Painel"
+  },
+  {
+    desde: "2026-11-29",
+    titulo: "Compre melhor: reposição, parados e o que faltou",
+    texto: "Quatro novidades no Painel para decidir o que comprar e o que não comprar.",
+    itens: [
+      "Reposição sugerida: produtos que vendem bem e podem acabar em menos de uma semana, com a quantidade sugerida.",
+      "Produtos parados: dinheiro que está na prateleira sem vender há 30 dias.",
+      "Mais vendidos agora pode ser por lucro, não só por unidades.",
+      "Mais procurados que faltaram: para funcionar, no Caixa registre em “Cliente pediu e não tinha” sempre que alguém pedir algo que você não tem."
+    ],
+    aba: "dashboard", botao: "Ver no Painel"
+  },
+  {
+    desde: "2026-11-27",
     titulo: "Dúvidas? A Ajuda responde",
     texto: "Na aba Ajuda há passo a passo para as tarefas do dia a dia, com busca por palavra.",
     itens: ["De vez em quando o sistema faz uma pergunta rápida sobre o que você acha dele. Responder leva poucos segundos e ajuda a melhorar o que você mais usa. Pode escolher “Agora não”."],
@@ -61,17 +91,18 @@ export const PASSOS_DO_GUIA = [
 ];
 
 let passoAtual = 0;
+let passosAtuais = PASSOS_DO_GUIA;
+let soNovidades = false;
 let irParaAba = () => {};
 
-function guiaJaVisto() { return armazenamento.getItem(CHAVE_GUIA) === GUIA_VERSAO; }
 function marcarGuiaVisto() { armazenamento.setItem(CHAVE_GUIA, GUIA_VERSAO); }
 
 function limpar(elemento) { while (elemento.firstChild) elemento.removeChild(elemento.firstChild); }
 
 function desenharPasso() {
-  const passo = PASSOS_DO_GUIA[passoAtual];
-  const ultimo = passoAtual === PASSOS_DO_GUIA.length - 1;
-  $("#guia-progresso").textContent = `PASSO ${passoAtual + 1} DE ${PASSOS_DO_GUIA.length}`;
+  const passo = passosAtuais[passoAtual];
+  const ultimo = passoAtual === passosAtuais.length - 1;
+  $("#guia-progresso").textContent = `${soNovidades ? "NOVIDADES · " : "PASSO "}${passoAtual + 1} DE ${passosAtuais.length}`;
   $("#guia-titulo").textContent = passo.titulo;
   $("#guia-texto").textContent = passo.texto;
   const lista = $("#guia-lista");
@@ -89,15 +120,18 @@ function desenharPasso() {
   $("#guia-pular").hidden = ultimo;
   const pontos = $("#guia-pontos");
   limpar(pontos);
-  PASSOS_DO_GUIA.forEach((_, indice) => {
+  passosAtuais.forEach((_, indice) => {
     const ponto = document.createElement("span");
     if (indice === passoAtual) ponto.className = "ativo";
     pontos.appendChild(ponto);
   });
 }
 
-export function abrirGuia(passo = 0) {
-  passoAtual = Math.min(Math.max(0, passo), PASSOS_DO_GUIA.length - 1);
+// Sem argumentos abre o guia inteiro (botão "Rever o passo a passo"); com { passos, soNovidades } abre só as novidades.
+export function abrirGuia(passo = 0, { passos = PASSOS_DO_GUIA, soNovidades: novidades = false } = {}) {
+  passosAtuais = passos;
+  soNovidades = novidades;
+  passoAtual = Math.min(Math.max(0, passo), passosAtuais.length - 1);
   desenharPasso();
   $("#guia-overlay").hidden = false;
   $("#guia-proximo").focus();
@@ -238,14 +272,14 @@ export function initOrientacaoUI({ irParaAba: irPara }) {
 
   // Guia
   onEvent("#guia-proximo", "click", () => {
-    if (passoAtual >= PASSOS_DO_GUIA.length - 1) fecharGuia();
+    if (passoAtual >= passosAtuais.length - 1) fecharGuia();
     else { passoAtual += 1; desenharPasso(); }
   });
   onEvent("#guia-voltar", "click", () => { if (passoAtual > 0) { passoAtual -= 1; desenharPasso(); } });
   onEvent("#guia-pular", "click", fecharGuia);
   onEvent("#guia-close", "click", fecharGuia);
   onEvent("#guia-abrir-aba", "click", () => {
-    const aba = PASSOS_DO_GUIA[passoAtual].aba;
+    const aba = passosAtuais[passoAtual].aba;
     fecharGuia();
     if (aba) irParaAba(aba);
   });
@@ -280,9 +314,10 @@ export function mostrarOrientacao(user) {
   usuarioAtual = user || null;
   diasAtuais = mostrarDiasDeUso(user);
   // O guia (uma vez por versão) tem prioridade; a pergunta de opinião nunca aparece junto com ele.
-  if (!guiaJaVisto()) {
+  const versaoVista = armazenamento.getItem(CHAVE_GUIA);
+  if (versaoVista !== GUIA_VERSAO) {
     marcarGuiaVisto();
-    abrirGuia(0);
+    abrirGuia(0, passosParaMostrar(PASSOS_DO_GUIA, versaoVista));
     return;
   }
   mostrarPesquisaSePreciso(diasAtuais);

@@ -3,9 +3,18 @@
 
 // Troque este valor sempre que uma atualização trouxer algo que o cliente precisa conhecer (e o guia em
 // js/ui/orientacao.js tiver passos novos). O guia passo a passo abre UMA vez por navegador para cada valor.
-export const GUIA_VERSAO = "2026-11-27";
+export const GUIA_VERSAO = "2026-11-29";
 
 const MS_POR_DIA = 24 * 60 * 60 * 1000;
+
+// Passos do guia que esta pessoa ainda não viu. Quem nunca abriu o guia (versaoVista vazia) recebe todos;
+// quem já viu uma versão antiga recebe só os passos acrescentados depois dela (campo "desde" maior que a
+// versão vista), para não repetir tudo a cada atualização. Sem passo novo, devolve o guia inteiro.
+export function passosParaMostrar(passos, versaoVista) {
+  if (!versaoVista) return { passos, soNovidades: false };
+  const novos = passos.filter((passo) => String(passo.desde || "") > String(versaoVista));
+  return novos.length ? { passos: novos, soNovidades: true } : { passos, soNovidades: false };
+}
 
 // Dias corridos entre o dia em que a conta foi criada e hoje, pelo calendário local (não por 24 h exatas).
 // "criadoEm" aceita Date, texto de data (Firebase: metadata.creationTime) ou milissegundos. Inválido: null.

@@ -1,5 +1,5 @@
 import { $, cleanOption, fieldValue, onEvent } from "../utils.js?v=20261104-1";
-import { storeSettings } from "../estado.js?v=20261108-1";
+import { storeSettings } from "../estado.js?v=20261129-1";
 import { saveStoreSettingsTransaction } from "../servicos/produtos.js?v=20261109-7";
 
 function renderModuleAvailability() {

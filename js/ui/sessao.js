@@ -1,7 +1,7 @@
 import { auth, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail } from "../firebase.js?v=20261127-1";
 import { $, fieldValue, onEvent } from "../utils.js?v=20261104-1";
-import { historyCutoff } from "../dados.js?v=20261110-3";
-import { initOrientacaoUI, mostrarOrientacao } from "./orientacao.js?v=20261127-1";
+import { historyCutoff } from "../dados.js?v=20261129-1";
+import { initOrientacaoUI, mostrarOrientacao } from "./orientacao.js?v=20261129-1";
 
 function switchTab(tabName) {
   document.querySelectorAll(".tab").forEach((button) => {

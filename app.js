@@ -8,10 +8,10 @@ import { parseCountValue, describeCount, startInventory as startInventoryService
 import { cartItemSubtotal as saleCartItemSubtotal, cartTotal as saleCartTotal, cartHasInvalidPrice as saleCartHasInvalidPrice, finishSaleTransaction, registerLostDemand } from "./js/servicos/vendas.js?v=20261120-1";
 import { acaoRascunho, montarRascunho, lerRascunho } from "./js/rascunho-carrinho.js?v=20261111-1";
 
-import { storeSettings, products, entries, exits, sales, saleCart, brands, categories, inventoryHistory, saleReturns, caixas, replaceArray, estadoUi } from "./js/estado.js?v=20261108-1";
-import { loadAppData, historyCutoff } from "./js/dados.js?v=20261110-3";
+import { storeSettings, products, entries, exits, sales, saleCart, brands, categories, inventoryHistory, saleReturns, procuras, caixas, replaceArray, estadoUi } from "./js/estado.js?v=20261129-1";
+import { loadAppData, historyCutoff } from "./js/dados.js?v=20261129-1";
 import { initScanner } from "./js/ui/scanner.js?v=20261106-7";
-import { initPainelUI, renderDashboard } from "./js/ui/painel.js?v=20261110-2";
+import { initPainelUI, renderDashboard } from "./js/ui/painel.js?v=20261129-1";
 import { renderProducts } from "./js/ui/produtos.js?v=20261112-1";
 import { initProductCatalogUI, renderCatalogOptions } from "./js/ui/catalogo-produtos.js?v=20261106-19";
 import { saveProductTransaction, deleteProductTransaction } from "./js/servicos/produtos.js?v=20261109-7";
@@ -115,7 +115,7 @@ initConfiguracoesUI({ setFeedback, showToast, explainError, renderProducts, rend
 initSessionUI({
   setFeedback, explainError, showToast, initDateFields, resetProductForm, loadData,
   clearSessionState: () => {
-    replaceArray(products); replaceArray(entries); replaceArray(exits); replaceArray(sales); replaceArray(saleReturns);
+    replaceArray(products); replaceArray(entries); replaceArray(exits); replaceArray(sales); replaceArray(saleReturns); replaceArray(procuras);
     replaceArray(saleCart); replaceArray(brands); replaceArray(categories); replaceArray(inventoryHistory); replaceArray(caixas);
     Object.assign(storeSettings, {
       nome: "", responsavel: "", telefone: "", endereco: "", cnpj: "",
@@ -124,7 +124,7 @@ initSessionUI({
     estadoUi.saleCartStartedAt = null; estadoUi.saleAttempt = null; estadoUi.saleInFlight = false;
     restoredCartUid = null;
     estadoUi.activeVistoria = null; estadoUi.saleAction = null;
-    estadoUi.caixaAberto = null; estadoUi.caixasAvailable = true; estadoUi.caixaLoadErrorShown = false;
+    estadoUi.caixaAberto = null; estadoUi.caixasAvailable = true; estadoUi.caixaLoadErrorShown = false; estadoUi.procurasAvailable = true;
     estadoUi.vistoriaDraft = {}; estadoUi.vistoriaDraftOwner = null; estadoUi.vistoriaDirty = false;
     estadoUi.selectedEntryProductId = ""; estadoUi.selectedExitProductId = "";
     // Fecha janelas abertas e limpa os formulários, para nada do usuário anterior ficar na tela.
@@ -806,6 +806,8 @@ async function doLoadData() {
   replaceArray(exits, data.exits);
   replaceArray(sales, data.sales);
   replaceArray(saleReturns, data.saleReturns);
+  replaceArray(procuras, data.procuras);
+  estadoUi.procurasAvailable = data.procurasAvailable;
   replaceArray(inventoryHistory, data.inventoryHistory);
   Object.assign(storeSettings, data.storeSettingsData || {});
   replaceArray(brands, uniqueOptions([...(data.catalogData.marcas || []), ...products.map((product) => product.marca)]));

@@ -7,6 +7,7 @@ Três recursos para o cliente se virar sozinho e para o desenvolvedor saber o qu
 - Abre sozinho **uma única vez por navegador** para cada valor de `GUIA_VERSAO` (`js/uso.js`). O valor é gravado assim que o guia aparece, então não importa como o cliente o feche.
 - O botão **Rever o passo a passo** (aba Ajuda) abre de novo quando ele quiser.
 - **Para mostrar o guia de novo depois de uma atualização:** atualize os passos em `PASSOS_DO_GUIA` (`js/ui/orientacao.js`) e troque `GUIA_VERSAO` por uma data nova. Não troque em ajustes pequenos, para não cansar o cliente.
+- **Só as novidades:** cada passo de `PASSOS_DO_GUIA` tem o campo `desde` (a `GUIA_VERSAO` em que entrou). Quem já viu uma versão antiga recebe apenas os passos com `desde` maior que a versão vista (rótulo "NOVIDADES · 1 DE 2"); quem nunca viu recebe todos. O botão "Rever o passo a passo" na Ajuda sempre abre o guia inteiro. Ao criar uma novidade: adicione o passo com `desde` = nova `GUIA_VERSAO` (há teste que exige isso) e uma pergunta na Ajuda.
 - Quando o guia abre, a pergunta de opinião não aparece junto.
 - O estado fica no `localStorage` (chave `faydai-guia-versao`). Em outro computador ou navegador o guia abre uma vez de novo.
 

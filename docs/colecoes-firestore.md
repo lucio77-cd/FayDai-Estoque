@@ -16,7 +16,7 @@ Todas as gravações são feitas pelo navegador, por uma única conta autorizada
 | `vistorias` | sim | contagens e status | nunca | coleção inteira |
 | `caixas` | sim | só o fechamento (e o documento de controle) | nunca | `data >= início da janela` + controle |
 | `historico_custos` | sim | nunca | nunca | consulta por `produtoId` (ao excluir produto) |
-| `procura_perdida` | sim | nunca | nunca | não é lida |
+| `procura_perdida` | sim | nunca | nunca | janela de 90 dias, só para o quadro "Mais procurados que faltaram" do Painel |
 | `feedback` | sim | nunca | nunca | não é lida na tela principal (só em `resultados.html`, pelo administrador) |
 
 "Janela" = últimos 90 dias (`JANELA_HISTORICO_DIAS` em `js/dados.js`). A exportação CSV lê as coleções inteiras.
@@ -67,7 +67,7 @@ Todas as gravações são feitas pelo navegador, por uma única conta autorizada
 - Lida por `resultados.html` (`orderBy("criadoEm", "desc")` com `limit(500)`; índice de campo único, criado sozinho pelo Firestore). Regras sugeridas em `docs/feedback.md`.
 
 ### `procura_perdida`
-- Criada por `registerLostDemand` ("Cliente pediu e não tinha"): `descricao`, `data`, `dataHora`, `hora`, `diaSemana`, `usuario`, `criadoEm`. A tela não lê esta coleção.
+- Criada por `registerLostDemand` ("Cliente pediu e não tinha"): `descricao`, `data`, `dataHora`, `hora`, `diaSemana`, `usuario`, `criadoEm`. O Painel lê a janela de 90 dias (`where("data", ">=", ...)`) para o quadro "Mais procurados que faltaram". Se as regras ainda não liberarem a leitura, `procurasAvailable` fica falso e só esse quadro some.
 
 ## O que as regras precisam permitir (checklist)
 

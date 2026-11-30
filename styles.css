@@ -570,6 +570,25 @@ input[type=checkbox],input[type=radio]{accent-color:var(--blue)}
 .res-comentarios{margin:var(--s4) 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--s2)}
 .res-comentarios li{padding:var(--s3);border-radius:var(--r-md);background:var(--blue-50);font-size:var(--fs-sm);line-height:1.55;overflow-wrap:anywhere}
 
+/* Painel: variação contra o período anterior, alerta de venda abaixo do custo e textos de apoio */
+.stat-delta{font-size:var(--fs-xs);font-weight:800;letter-spacing:.01em}
+.stat-delta[hidden]{display:none}
+.stat-delta.up{color:var(--green)}
+.stat-delta.down{color:var(--red)}
+.stat-delta.flat,.stat-delta.nobase{color:var(--muted);font-weight:600}
+.dash-explain{margin:calc(var(--s2) * -1) 0 var(--s3)}
+.stale-total{margin:0 0 var(--s3);color:var(--ink-2)}
+#dash-below-cost{margin-top:var(--s3)}
+.alert-below-cost{
+  display:flex;flex-direction:column;gap:var(--s2);padding:var(--s4);border:1px solid var(--red-line);
+  border-radius:var(--r-md);background:var(--red-bg);color:var(--red);font-size:var(--fs-sm);line-height:1.55;
+}
+.alert-below-cost>span{color:var(--ink-2)}
+.alert-below-cost details{margin-top:var(--s1)}
+.alert-below-cost summary{cursor:pointer;font-weight:700;min-height:32px}
+.alert-below-cost ul{margin:var(--s2) 0 0;padding-left:20px;color:var(--ink-2)}
+.alert-below-cost li{margin-bottom:6px;overflow-wrap:anywhere}
+
 /* ---------- 16. RESPONSIVO ---------- */
 @media(max-width:400px){
   .form-grid{grid-template-columns:1fr}

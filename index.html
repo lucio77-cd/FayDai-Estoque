@@ -89,28 +89,38 @@
               <span class="stat-label">Faturamento</span>
               <strong id="dash-revenue" class="stat-value">R$ 0,00</strong>
               <small id="dash-sales-count" class="stat-sub">0 vendas registradas</small>
+              <small id="dash-revenue-delta" class="stat-delta" hidden></small>
             </article>
             <article class="stat-card">
               <span class="stat-label">Diferença bruta estimada</span>
               <strong id="dash-gross" class="stat-value">R$ 0,00</strong>
-              <small class="stat-sub">Preço cobrado menos o custo cadastrado na venda</small>
+              <small id="dash-gross-sub" class="stat-sub">Preço cobrado menos o custo cadastrado na venda</small>
+              <small id="dash-gross-delta" class="stat-delta" hidden></small>
             </article>
             <article class="stat-card">
               <span class="stat-label">Ticket médio</span>
               <strong id="dash-avg-ticket" class="stat-value">—</strong>
               <small class="stat-sub">Faturamento líquido ÷ vendas</small>
+              <small id="dash-avg-ticket-delta" class="stat-delta" hidden></small>
             </article>
             <article class="stat-card">
               <span class="stat-label">Unidades vendidas</span>
               <strong id="dash-units-sold" class="stat-value">0</strong>
               <small id="dash-units-sold-sub" class="stat-sub">Unidades vendidas no período</small>
+              <small id="dash-units-delta" class="stat-delta" hidden></small>
             </article>
           </div>
+          <p id="dash-compare-note" class="dash-note"></p>
+          <div id="dash-below-cost" hidden></div>
           <p id="dash-gross-note" class="notice" hidden></p>
           <p class="notice info">O lucro líquido não é apurado: o sistema ainda não registra as despesas da loja. A diferença bruta é apenas uma estimativa. Vendas canceladas ficam fora dos cálculos e as devoluções são descontadas no período em que foram registradas.</p>
 
           <h3 class="dash-heading">Estoque baixo</h3>
           <div id="dash-low-stock"></div>
+
+          <h3 class="dash-heading">Reposição sugerida</h3>
+          <p class="dash-note dash-explain">Produtos que vendem bem e podem acabar em menos de uma semana, pelo ritmo de vendas.</p>
+          <div id="dash-restock"></div>
 
           <h3 class="dash-heading">Estoque</h3>
           <div class="dashboard-grid">
@@ -127,8 +137,24 @@
           </div>
           <p id="dash-zero-stock" class="dash-note"></p>
 
-          <h3 class="dash-heading">Mais vendidos no período</h3>
+          <h3 class="dash-heading">Produtos parados</h3>
+          <p class="dash-note dash-explain">Com estoque e sem nenhuma venda nos últimos 30 dias: dinheiro que está parado na prateleira.</p>
+          <div id="dash-stale"></div>
+
+          <div class="dash-heading-row">
+            <h3 class="dash-heading">Mais vendidos no período</h3>
+            <select id="dash-top-criterion" class="dash-period" aria-label="Ordenar o ranking">
+              <option value="unidades" selected>Por unidades</option>
+              <option value="lucro">Por lucro</option>
+            </select>
+          </div>
           <div id="dash-top-products"></div>
+
+          <div id="dash-lost-section">
+            <h3 class="dash-heading">Mais procurados que faltaram</h3>
+            <p class="dash-note dash-explain">Do que você registra em “Cliente pediu e não tinha”, no Caixa: bom guia do que comprar.</p>
+            <div id="dash-lost-demand"></div>
+          </div>
 
           <h3 class="dash-heading">Formas de pagamento no período</h3>
           <div id="dash-payments"></div>
@@ -568,7 +594,13 @@
           <details class="faq-item"><summary>O estoque do sistema está diferente do que tenho na prateleira</summary>
             <ol><li>Abra <strong>Vistoria</strong> e toque em <strong>Iniciar vistoria</strong>.</li><li>Conte os produtos e digite a quantidade de cada um. Com o leitor, cada leitura soma 1.</li><li>Deixe o campo vazio nos produtos que não contou: o saldo deles não muda. Digite 0 quando contar e não houver nenhuma unidade.</li><li>Pode tocar em <strong>Salvar andamento</strong> e continuar depois. Ao terminar, toque em <strong>Concluir vistoria</strong>.</li></ol></details>
           <details class="faq-item"><summary>O que significam os números do Painel?</summary>
-            <ol><li><strong>Faturamento</strong>: total vendido no período, já descontando devoluções.</li><li><strong>Diferença bruta estimada</strong>: preço cobrado menos o custo cadastrado. Não é o lucro, porque o sistema ainda não registra as despesas da loja.</li><li><strong>Ticket médio</strong>: faturamento dividido pelo número de vendas.</li><li><strong>Estoque baixo</strong>: produtos com saldo igual ou abaixo do mínimo que você definiu.</li><li><strong>Mais vendidos</strong>: o que mais saiu no período escolhido.</li></ol></details>
+            <ol><li><strong>Faturamento</strong>: total vendido no período, já descontando devoluções. A seta ▲ (subiu) ou ▼ (caiu) compara com o período anterior: ontem, os 7 dias anteriores ou o mesmo trecho do mês passado.</li><li><strong>Diferença bruta</strong> e <strong>margem</strong>: o preço cobrado menos o custo do produto. A margem mostra quanto sobra de cada R$ 100 vendidos. Não é o lucro, porque o sistema ainda não registra as despesas da loja.</li><li><strong>Ticket médio</strong>: faturamento dividido pelo número de vendas.</li><li><strong>Estoque baixo</strong>: produtos com saldo igual ou abaixo do mínimo que você definiu.</li><li><strong>Mais vendidos</strong>: o que mais saiu no período. Escolha “Por unidades” ou “Por lucro”: o produto que mais sai nem sempre é o que mais deixa dinheiro.</li><li><strong>Aviso vermelho</strong>: aparece quando algum item foi vendido abaixo do custo. Confira se o desconto foi de propósito.</li></ol></details>
+          <details class="faq-item"><summary>O que é a Reposição sugerida?</summary>
+            <ol><li>O sistema olha o ritmo de venda de cada produto nos últimos 30 dias e calcula para quantos dias o estoque ainda dura.</li><li>Aparecem os produtos que duram menos de 7 dias, do mais urgente ao menos urgente, com uma quantidade sugerida para cobrir 14 dias.</li><li>É uma estimativa: promoções, datas especiais e compras já a caminho não entram na conta. Decida com a sua experiência.</li><li>A lista aparece depois de 7 dias de vendas. Produtos que venderam menos de 3 unidades no período ficam de fora.</li></ol></details>
+          <details class="faq-item"><summary>O que são os produtos parados?</summary>
+            <ol><li>É a lista de produtos com estoque que não tiveram nenhuma venda nos últimos 30 dias, do que mais prende dinheiro (pelo custo) ao que menos prende.</li><li>Produtos que acabaram de chegar ou de ser cadastrados não entram, porque ainda não tiveram tempo de vender.</li><li>Use para decidir uma promoção, uma troca com o fornecedor ou parar de comprar aquele item. A lista aparece depois de 30 dias de vendas registradas.</li></ol></details>
+          <details class="faq-item"><summary>Para que serve “Mais procurados que faltaram”?</summary>
+            <ol><li>Quando um cliente pedir algo que você não tem, abra o <strong>Caixa</strong> e use <strong>Cliente pediu e não tinha</strong>, escrevendo o nome do produto.</li><li>O Painel junta os pedidos iguais e mostra os mais pedidos dos últimos 90 dias.</li><li>Use a lista para decidir o que comprar na próxima reposição. Nenhum dado do cliente é guardado.</li></ol></details>
           <details class="faq-item"><summary>Como uso o leitor de código de barras?</summary>
             <ol><li>Em Configurações, marque <strong>Usar código de barras</strong> e salve.</li><li>Cadastre o código no produto (em “Mais opções de identificação”).</li><li>Nos campos de busca do Caixa, de Entradas, de Saídas e da Vistoria, basta ler o código: o produto aparece na hora.</li></ol>
             <p class="small muted">Serve leitor USB ou Bluetooth que funcione como teclado. Cada código só pode pertencer a um produto.</p></details>
